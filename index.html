@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>বিসমিল্লাহ এ্যাসোসিয়েশন</title>
+<meta name="description" content="মাসিক কিস্তি ব্যবস্থাপনা সফটওয়্যার - বিসমিল্লাহ এ্যাসোসিয়েশন">
+<meta name="theme-color" content="#1a6b3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="বিসমিল্লাহ">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap');
+
+  :root {
+    --green: #1a6b3a;
+    --green-light: #e8f5ee;
+    --green-mid: #2e8b57;
+    --gold: #c8972b;
+    --gold-light: #fdf6e3;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --gray: #f4f4f4;
+    --border: #d0d0d0;
+    --text: #1a1a1a;
+    --muted: #666;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Bengali', Arial, sans-serif;
+    background: #f0f4f0;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
+    color: white;
+    text-align: center;
+    padding: 20px 16px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: 1px; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+
+  .tabs {
+    display: flex;
+    background: var(--green);
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 4px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.7);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    color: white;
+    border-bottom-color: var(--gold);
+    background: rgba(255,255,255,0.08);
+  }
+
+  .tab-content { display: none; padding: 16px; }
+  .tab-content.active { display: block; }
+
+  /* Summary Cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    text-align: center;
+  }
+  .card .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .card .amount { font-size: 1.4rem; font-weight: 700; }
+  .card.green .amount { color: var(--green); }
+  .card.red .amount { color: var(--red); }
+  .card.gold .amount { color: var(--gold); }
+  .card.blue .amount { color: #1a5fa8; }
+
+  /* Section */
+  .section {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .section h3 {
+    font-size: 0.95rem;
+    color: var(--green);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--green-light);
+  }
+
+  /* Member table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th {
+    background: var(--green-light);
+    color: var(--green);
+    padding: 8px 6px;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 7px 6px; border-bottom: 1px solid var(--gray); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f9fdf9; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .badge.paid { background: var(--green-light); color: var(--green); }
+  .badge.due { background: var(--red-light); color: var(--red); }
+  .badge.partial { background: var(--gold-light); color: var(--gold); }
+
+  /* Form */
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text);
+    background: white;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 2px rgba(46,139,87,0.15);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.88; }
+  .btn-green { background: var(--green); color: white; width: 100%; }
+  .btn-red { background: var(--red); color: white; font-size: 0.75rem; padding: 5px 10px; }
+  .btn-gold { background: var(--gold); color: white; }
+
+  /* Month filter */
+  .month-filter {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .month-chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .month-chip.active { background: var(--green); color: white; border-color: var(--green); }
+
+  /* Alert */
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+  .alert-due { background: var(--red-light); color: var(--red); border-left: 3px solid var(--red); }
+  .alert-ok { background: var(--green-light); color: var(--green); border-left: 3px solid var(--green); }
+
+  /* Detail modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+  .modal h3 { color: var(--green); margin-bottom: 14px; }
+  .modal-close {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--muted);
+  }
+
+  .history-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray);
+    font-size: 0.82rem;
+  }
+  .history-row:last-child { border-bottom: none; }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  /* Due indicator */
+  .due-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+  }
+  .due-dot.red { background: var(--red); }
+  .due-dot.green { background: var(--green); }
+
+  /* Investment cards */
+  .inv-card {
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .inv-card-header {
+    color: white;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+  .inv-card-body {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: white;
+  }
+  .inv-card-body .cell {
+    padding: 10px 6px;
+    text-align: center;
+    border-right: 1px solid var(--gray);
+  }
+  .inv-card-body .cell:last-child { border-right: none; }
+  .inv-card-body .cell .lbl { font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; }
+  .inv-card-body .cell .val { font-size: 0.95rem; font-weight: 700; }
+  .val.green-txt { color: var(--green); }
+  .val.red-txt { color: var(--red); }
+
+  .grand-total-bar {
+    background: linear-gradient(135deg, #1a5fa8, #2980b9);
+    color: white;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .grand-total-bar .lbl { font-size: 0.78rem; opacity: 0.9; }
+  .grand-total-bar .val { font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
+
+  .btn-print {
+    background: #4a4a8a;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    padding: 7px 14px;
+    border-radius: 7px;
+    border: none;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-print:hover { opacity: 0.88; }
+  .no-print { }
+
+  @media print {
+    body { background: white; }
+    .tabs, .no-print, .btn, .form-group, input, select, label { display: none !important; }
+    header { background: #1a6b3a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tab-content { display: block !important; padding: 0 !important; }
+    .section { box-shadow: none !important; border: 1px solid #ccc; margin-bottom: 10px; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .card { box-shadow: none !important; border: 1px solid #ccc; }
+    .print-area { display: block !important; }
+    .btn-print { display: none !important; }
+    #tab-payment, #tab-members, #tab-invest { display: none !important; }
+    th { background: #e8f5ee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🕌 বিসমিল্লাহ এ্যাসোসিয়েশন</h1>
+  <p>মাসিক কিস্তি ব্যবস্থাপনা সফটওয়্যার | প্রতি মাসের ৫ তারিখের মধ্যে কিস্তি জমা</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('dashboard')">📊 ড্যাশবোর্ড</button>
+  <button class="tab-btn" onclick="showTab('members')">👥 সদস্য</button>
+  <button class="tab-btn" onclick="showTab('payment')">💵 কিস্তি জমা</button>
+  <button class="tab-btn" onclick="showTab('invest')">📈 বিনিয়োগ</button>
+  <button class="tab-btn" onclick="showTab('report')">📋 রিপোর্ট</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="tab-content active">
+  <div id="due-alert"></div>
+  <div class="summary-grid" id="summary-cards"></div>
+  <div class="section">
+    <h3>💼 বিনিয়োগ সারসংক্ষেপ</h3>
+    <div id="invest-summary-table"></div>
+  </div>
+  <div class="section">
+    <h3>📅 এই মাসের অবস্থা</h3>
+    <div id="current-month-table"></div>
+    <button class="btn-print no-print" onclick="printDashboard()">🖨️ এই মাসের রিপোর্ট প্রিন্ট করুন</button>
+  </div>
+</div>
+
+<!-- MEMBERS -->
+<div id="tab-members" class="tab-content">
+  <div class="section">
+    <h3>সদস্য তালিকা</h3>
+    <table>
+      <thead><tr><th>#</th><th>নাম</th><th>মাসিক কিস্তি</th><th></th></tr></thead>
+      <tbody id="member-table-body"></tbody>
+    </table>
+  </div>
+  <div class="section">
+    <h3>নতুন সদস্য যোগ করুন</h3>
+    <div class="form-group">
+      <label>সদস্যের নাম</label>
+      <input type="text" id="new-member-name" placeholder="যেমন: মোঃ রহিম উদ্দিন">
+    </div>
+    <div class="form-group">
+      <label>মাসিক কিস্তির পরিমাণ (টাকা)</label>
+      <input type="number" id="new-member-amount" placeholder="যেমন: 500">
+    </div>
+    <button class="btn btn-green" onclick="addMember()">✅ সদস্য যোগ করুন</button>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div id="tab-payment" class="tab-content">
+  <div class="section">
+    <h3>💵 কিস্তি জমা দিন</h3>
+    <div class="form-group">
+      <label>সদস্য নির্বাচন করুন</label>
+      <select id="pay-member">
+        <option value="">-- সদস্য নির্বাচন করুন --</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>মাস নির্বাচন করুন</label>
+      <select id="pay-month"></select>
+    </div>
+    <div class="form-group">
+      <label>বছর</label>
+      <select id="pay-year"></select>
+    </div>
+    <div class="form-group">
+      <label>জমার তারিখ</label>
+      <input type="date" id="pay-date">
+    </div>
+    <div class="form-group">
+      <label>পরিমাণ (টাকা)</label>
+      <input type="number" id="pay-amount" placeholder="টাকার পরিমাণ">
+    </div>
+    <div class="form-group">
+      <label>নোট (ঐচ্ছিক)</label>
+      <input type="text" id="pay-note" placeholder="যেমন: দেরিতে জমা">
+    </div>
+    <button class="btn btn-green" onclick="savePayment()">✅ কিস্তি সংরক্ষণ করুন</button>
+  </div>
+</div>
+
+<!-- INVESTMENT -->
+<div id="tab-invest" class="tab-content">
+  <div class="section">
+    <h3>💼 খাত / একাউন্টসমূহের ব্যালেন্স</h3>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">সদস্যের কিস্তি জমা স্বয়ংক্রিয়ভাবে "হাতে নগদ"-এ যোগ হয়। ট্রান্সফার করলে এক খাত থেকে কমে অন্য খাতে যোগ হয়।</p>
+    <div id="invest-cards"></div>
+  </div>
+
+  <div class="section">
+    <h3>➕ নতুন প্রজেক্ট/খাত যোগ করুন</h3>
+    <div class="form-group">
+      <label>খাতের নাম</label>
+      <input type="text" id="new-account-name" placeholder="যেমন: আরিফ এন্টারপ্রাইজ, জমি ক্রয়-১">
+    </div>
+    <button class="btn btn-green" onclick="addAccount()">✅ খাত যোগ করুন</button>
+  </div>
+
+  <div class="section">
+    <h3>🔄 টাকা স্থানান্তর / বিনিয়োগ করুন</h3>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">যেমন: হাতে নগদ থেকে ব্যাংকে জমা, অথবা ব্যাংক থেকে কোনো প্রজেক্টে বিনিয়োগ।</p>
+    <div class="form-group">
+      <label>কোথা থেকে (উৎস)</label>
+      <select id="tr-from"></select>
+    </div>
+    <div class="form-group">
+      <label>কোথায় (গন্তব্য)</label>
+      <select id="tr-to"></select>
+    </div>
+    <div class="form-group">
+      <label>তারিখ</label>
+      <input type="date" id="tr-date">
+    </div>
+    <div class="form-group">
+      <label>পরিমাণ (টাকা)</label>
+      <input type="number" id="tr-amount" placeholder="টাকার পরিমাণ" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>নোট (ঐচ্ছিক)</label>
+      <input type="text" id="tr-note" placeholder="যেমন: জমি ক্রয়ের জন্য বিনিয়োগ">
+    </div>
+    <button class="btn btn-green" onclick="saveTransfer()">✅ স্থানান্তর সংরক্ষণ করুন</button>
+  </div>
+
+  <div class="section">
+    <h3>📊 প্রজেক্টের লাভ/ক্ষতি আপডেট করুন</h3>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">এই লাভ/ক্ষতি শুধু রিপোর্টে দেখানোর জন্য, এটি কোনো খাতের ব্যালেন্স পরিবর্তন করে না।</p>
+    <div class="form-group">
+      <label>খাত নির্বাচন করুন</label>
+      <select id="pl-account"></select>
+    </div>
+    <div class="form-group">
+      <label>লাভ (টাকা) — না থাকলে ০ দিন</label>
+      <input type="number" id="pl-profit" placeholder="যেমন: 1060773" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>ক্ষতি (টাকা) — না থাকলে ০ দিন</label>
+      <input type="number" id="pl-loss" placeholder="যেমন: 4000000" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>নোট (ঐচ্ছিক)</label>
+      <input type="text" id="pl-note" placeholder="যেমন: জুন মাসের হিসাব">
+    </div>
+    <button class="btn btn-gold" onclick="savePL()">✅ লাভ/ক্ষতি সংরক্ষণ করুন</button>
+  </div>
+
+  <div class="section">
+    <h3>📜 স্থানান্তরের ইতিহাস</h3>
+    <div id="transfer-history"></div>
+  </div>
+
+  <div class="section">
+    <h3>🛠️ খাত মুছে ফেলুন</h3>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">শুধুমাত্র নিজের যোগ করা প্রজেক্ট/খাত মুছা যাবে। "হাতে নগদ" ও "ব্যাংকে জমা" মুছা যাবে না।</p>
+    <div id="account-delete-list"></div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div id="tab-report" class="tab-content">
+  <div class="section">
+    <h3>📋 তারিখ অনুযায়ী রিপোর্ট</h3>
+    <div class="form-group">
+      <label>মাস ও বছর বাছুন</label>
+      <div style="display:flex;gap:8px;">
+        <select id="rep-month" style="flex:1"></select>
+        <select id="rep-year" style="flex:1"></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn btn-gold no-print" onclick="generateReport()">🔍 রিপোর্ট দেখুন</button>
+      <button class="btn-print no-print" onclick="printMonthReport()">🖨️ এই মাসের রিপোর্ট প্রিন্ট</button>
+    </div>
+    <div id="report-output"></div>
+  </div>
+  <div class="section">
+    <h3>📆 সদস্যভিত্তিক সম্পূর্ণ ইতিহাস</h3>
+    <div class="form-group no-print">
+      <label>সদস্য বাছুন</label>
+      <select id="hist-member">
+        <option value="">-- সদস্য বাছুন --</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+      <button class="btn btn-green" onclick="showHistory()">📖 ইতিহাস দেখুন</button>
+      <button class="btn-print" onclick="printHistory()">🖨️ ইতিহাস প্রিন্ট</button>
+    </div>
+    <div id="history-output" style="margin-top:12px;"></div>
+  </div>
+  <div class="section no-print">
+    <h3>📊 সকল সদস্যের সম্পূর্ণ রিপোর্ট</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">সকল সদস্যের সকল মাসের সম্পূর্ণ হিসাব একসাথে প্রিন্ট করুন।</p>
+    <button class="btn-print" onclick="printAllReport()">🖨️ সম্পূর্ণ রিপোর্ট প্রিন্ট করুন</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+
+function loadData() {
+  return {
+    members: JSON.parse(localStorage.getItem('baa_members') || '[]'),
+    payments: JSON.parse(localStorage.getItem('baa_payments') || '[]'),
+    accounts: JSON.parse(localStorage.getItem('baa_accounts') || '[]'),
+    transfers: JSON.parse(localStorage.getItem('baa_transfers') || '[]'),
+    profitLoss: JSON.parse(localStorage.getItem('baa_profitloss') || '[]'),
+  };
+}
+function saveData(data) {
+  localStorage.setItem('baa_members', JSON.stringify(data.members));
+  localStorage.setItem('baa_payments', JSON.stringify(data.payments));
+  localStorage.setItem('baa_accounts', JSON.stringify(data.accounts));
+  localStorage.setItem('baa_transfers', JSON.stringify(data.transfers));
+  localStorage.setItem('baa_profitloss', JSON.stringify(data.profitLoss));
+}
+
+// Seed default 7 members if empty
+function seedIfEmpty() {
+  const data = loadData();
+  if (data.members.length === 0) {
+    data.members = [
+      { id: 1, name: 'মোঃ আবু বকর', amount: 500 },
+      { id: 2, name: 'মোঃ ওমর ফারুক', amount: 500 },
+      { id: 3, name: 'মোঃ উসমান গনি', amount: 500 },
+      { id: 4, name: 'মোঃ আলী হোসেন', amount: 500 },
+      { id: 5, name: 'মোঃ রহিম উদ্দিন', amount: 500 },
+      { id: 6, name: 'মোঃ করিম মিয়া', amount: 500 },
+      { id: 7, name: 'মোঃ সালাম শেখ', amount: 500 },
+    ];
+    saveData(data);
+  }
+}
+
+// ===== TABS =====
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'members') renderMembers();
+  if (name === 'payment') renderPaymentForm();
+  if (name === 'invest') renderInvestTab();
+  if (name === 'report') renderReportForm();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const data = loadData();
+  const now = new Date();
+  const curMonth = now.getMonth();
+  const curYear = now.getFullYear();
+
+  let totalPaid = 0, totalDue = 0, thisMonthPaid = 0, thisMonthDue = 0;
+
+  data.members.forEach(m => {
+    const paid = data.payments.filter(p => p.memberId === m.id).reduce((s, p) => s + p.amount, 0);
+    const months = monthsSinceJoin(data.payments, m.id, curYear, curMonth);
+    const owed = months * m.amount;
+    totalPaid += paid;
+    totalDue += Math.max(0, owed - paid);
+
+    const mPay = data.payments.filter(p => p.memberId === m.id && p.month === curMonth && p.year === curYear).reduce((s,p)=>s+p.amount,0);
+    thisMonthPaid += mPay;
+    thisMonthDue += Math.max(0, m.amount - mPay);
+  });
+
+  document.getElementById('summary-cards').innerHTML = `
+    <div class="card green"><div class="label">মোট জমা</div><div class="amount">৳${fmt(totalPaid)}</div></div>
+    <div class="card red"><div class="label">মোট বকেয়া</div><div class="amount">৳${fmt(totalDue)}</div></div>
+    <div class="card blue"><div class="label">এই মাসে জমা</div><div class="amount">৳${fmt(thisMonthPaid)}</div></div>
+    <div class="card gold"><div class="label">এই মাসে বকেয়া</div><div class="amount">৳${fmt(thisMonthDue)}</div></div>
+  `;
+
+  const today = now.getDate();
+  const dueAlert = document.getElementById('due-alert');
+  if (today > 5 && thisMonthDue > 0) {
+    dueAlert.innerHTML = `<div class="alert alert-due">⚠️ এই মাসের কিস্তির শেষ তারিখ ৫ তারিখ পেরিয়ে গেছে! বকেয়া আছে ৳${fmt(thisMonthDue)}</div>`;
+  } else if (thisMonthDue === 0) {
+    dueAlert.innerHTML = `<div class="alert alert-ok">✅ এই মাসে সকলের কিস্তি সম্পন্ন হয়েছে!</div>`;
+  } else {
+    dueAlert.innerHTML = `<div class="alert alert-ok">📅 কিস্তির শেষ তারিখ: এই মাসের ৫ তারিখ</div>`;
+  }
+
+  // Current month table
+  let rows = '';
+  data.members.forEach(m => {
+    const mPay = data.payments.filter(p => p.memberId === m.id && p.month === curMonth && p.year === curYear).reduce((s,p)=>s+p.amount,0);
+    const due = Math.max(0, m.amount - mPay);
+    const status = due === 0 ? '<span class="badge paid">✅ পরিশোধ</span>' : `<span class="badge due">⛔ বকেয়া ৳${fmt(due)}</span>`;
+    rows += `<tr><td>${m.name}</td><td>৳${fmt(mPay)}</td><td>${status}</td></tr>`;
+  });
+  document.getElementById('current-month-table').innerHTML = `
+    <table>
+      <thead><tr><th>সদস্য</th><th>${MONTHS[curMonth]} জমা</th><th>অবস্থা</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  renderInvestSummary();
+}
+
+function monthsSinceJoin(payments, memberId, curYear, curMonth) {
+  const mp = payments.filter(p => p.memberId === memberId);
+  if (mp.length === 0) return 1;
+  const earliest = mp.reduce((min, p) => {
+    const d = p.year * 12 + p.month;
+    return d < min ? d : min;
+  }, curYear * 12 + curMonth);
+  return (curYear * 12 + curMonth) - earliest + 1;
+}
+
+// ===== ACCOUNTS / KHAT SYSTEM =====
+// accounts: [{id, name, fixed: true/false}]
+// transfers: [{id, fromId, toId, amount, date, note}]
+// profitLoss: [{id, accountId, profit, loss, date, note}]
+
+function ensureBuiltinAccounts(data) {
+  if (!data.accounts) data.accounts = [];
+  const hasCash = data.accounts.some(a => a.id === 'cash');
+  const hasBank = data.accounts.some(a => a.id === 'bank');
+  if (!hasCash) data.accounts.unshift({ id: 'cash', name: 'হাতে নগদ', fixed: true });
+  if (!hasBank) data.accounts.unshift({ id: 'bank', name: 'ব্যাংকে জমা', fixed: true });
+  if (!data.transfers) data.transfers = [];
+  if (!data.profitLoss) data.profitLoss = [];
+}
+
+function getAccountBalance(data, accountId) {
+  let balance = 0;
+  // member payments auto-credit to cash
+  if (accountId === 'cash') {
+    balance += data.payments.reduce((s, p) => s + p.amount, 0);
+  }
+  // transfers in/out
+  data.transfers.forEach(t => {
+    if (t.toId === accountId) balance += t.amount;
+    if (t.fromId === accountId) balance -= t.amount;
+  });
+  return balance;
+}
+
+function getAccountPL(data, accountId) {
+  let profit = 0, loss = 0;
+  data.profitLoss.filter(p => p.accountId === accountId).forEach(p => {
+    profit += p.profit || 0;
+    loss += p.loss || 0;
+  });
+  return { profit, loss };
+}
+
+function getInvestTotals(data) {
+  let totalBalance = 0, totalProfit = 0, totalLoss = 0;
+  data.accounts.forEach(a => {
+    totalBalance += getAccountBalance(data, a.id);
+    const pl = getAccountPL(data, a.id);
+    totalProfit += pl.profit;
+    totalLoss += pl.loss;
+  });
+  const grandTotal = totalBalance + totalProfit - totalLoss;
+  return { totalBalance, totalProfit, totalLoss, grandTotal };
+}
+
+function renderInvestSummary() {
+  const data = loadData();
+  ensureBuiltinAccounts(data);
+  const t = getInvestTotals(data);
+  document.getElementById('invest-summary-table').innerHTML = `
+    <div class="grand-total-bar">
+      <div class="lbl">সর্বমোট টাকার পরিমাণ (সকল খাতের ব্যালেন্স + লাভ − ক্ষতি)</div>
+      <div class="val">৳${fmt2(t.grandTotal)}</div>
+    </div>
+    <div class="summary-grid">
+      <div class="card blue"><div class="label">সকল খাতের মোট ব্যালেন্স</div><div class="amount">৳${fmt2(t.totalBalance)}</div></div>
+      <div class="card green"><div class="label">মোট লাভ</div><div class="amount">৳${fmt2(t.totalProfit)}</div></div>
+      <div class="card red"><div class="label">মোট ক্ষতি</div><div class="amount">৳${fmt2(t.totalLoss)}</div></div>
+      <div class="card gold"><div class="label">সর্বমোট টাকার পরিমাণ</div><div class="amount">৳${fmt2(t.grandTotal)}</div></div>
+    </div>
+  `;
+}
+
+const ACCOUNT_COLORS = ['#1a4d8f','#7a1f1f','#1a6b3a','#8a7a1f','#2e1a6b','#a8521a','#1a8a8a','#6b1a4d'];
+
+function renderInvestTab() {
+  const data = loadData();
+  ensureBuiltinAccounts(data);
+  saveData(data);
+
+  // balance cards
+  let html = '';
+  data.accounts.forEach((a, i) => {
+    const balance = getAccountBalance(data, a.id);
+    const pl = getAccountPL(data, a.id);
+    const color = a.id === 'cash' ? '#1a4d8f' : a.id === 'bank' ? '#7a1f1f' : ACCOUNT_COLORS[i % ACCOUNT_COLORS.length];
+    html += `
+      <div class="inv-card">
+        <div class="inv-card-header" style="background:${color};">${a.name}</div>
+        <div class="inv-card-body">
+          <div class="cell"><div class="lbl">বর্তমান ব্যালেন্স</div><div class="val">৳${fmt2(balance)}</div></div>
+          <div class="cell"><div class="lbl">লাভ</div><div class="val green-txt">৳${fmt2(pl.profit)}</div></div>
+          <div class="cell"><div class="lbl">ক্ষতি</div><div class="val red-txt">৳${fmt2(pl.loss)}</div></div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('invest-cards').innerHTML = html;
+
+  // populate selects
+  ['tr-from', 'tr-to', 'pl-account'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '';
+    data.accounts.forEach(a => {
+      sel.innerHTML += `<option value="${a.id}">${a.name}</option>`;
+    });
+    if (cur) sel.value = cur;
+  });
+
+  if (!document.getElementById('tr-date').value) {
+    document.getElementById('tr-date').value = new Date().toISOString().split('T')[0];
+  }
+
+  // transfer history
+  const hist = [...data.transfers].sort((a,b) => b.id - a.id).slice(0, 40);
+  let hHtml = '';
+  if (hist.length === 0) {
+    hHtml = `<p style="font-size:0.82rem;color:var(--muted);">এখনও কোনো স্থানান্তর নেই।</p>`;
+  } else {
+    hist.forEach(h => {
+      const fromName = (data.accounts.find(a => a.id === h.fromId) || {}).name || '?';
+      const toName = (data.accounts.find(a => a.id === h.toId) || {}).name || '?';
+      hHtml += `<div class="history-row">
+        <span>${fromName} → ${toName}<br><small style="color:var(--muted);">${h.date}${h.note ? ' · '+h.note : ''}</small></span>
+        <span style="font-weight:600;">৳${fmt2(h.amount)}</span>
+      </div>`;
+    });
+  }
+  document.getElementById('transfer-history').innerHTML = hHtml;
+
+  // delete list (only custom accounts)
+  const custom = data.accounts.filter(a => !a.fixed);
+  let delHtml = '';
+  if (custom.length === 0) {
+    delHtml = `<p style="font-size:0.82rem;color:var(--muted);">কোনো কাস্টম খাত নেই।</p>`;
+  } else {
+    custom.forEach(a => {
+      delHtml += `<div class="history-row">
+        <span>${a.name}</span>
+        <button class="btn btn-red" onclick="deleteAccount('${a.id}')">মুছুন</button>
+      </div>`;
+    });
+  }
+  document.getElementById('account-delete-list').innerHTML = delHtml;
+}
+
+function addAccount() {
+  const name = document.getElementById('new-account-name').value.trim();
+  if (!name) return alert('খাতের নাম দিন।');
+  const data = loadData();
+  ensureBuiltinAccounts(data);
+  const id = 'acc_' + Date.now();
+  data.accounts.push({ id, name, fixed: false });
+  saveData(data);
+  document.getElementById('new-account-name').value = '';
+  renderInvestTab();
+  alert(`✅ "${name}" খাত যোগ হয়েছে!`);
+}
+
+function deleteAccount(id) {
+  const data = loadData();
+  const acc = data.accounts.find(a => a.id === id);
+  if (!acc || acc.fixed) return;
+  const balance = getAccountBalance(data, id);
+  if (Math.abs(balance) > 0.001) {
+    if (!confirm(`এই খাতে এখনও ৳${fmt2(balance)} ব্যালেন্স আছে। তবুও মুছবেন? (লেনদেনের ইতিহাস থেকে যাবে কিন্তু খাতের নাম দেখানো বন্ধ হবে)`)) return;
+  } else {
+    if (!confirm(`"${acc.name}" খাতটি মুছে ফেলবেন?`)) return;
+  }
+  data.accounts = data.accounts.filter(a => a.id !== id);
+  saveData(data);
+  renderInvestTab();
+}
+
+function saveTransfer() {
+  const fromId = document.getElementById('tr-from').value;
+  const toId = document.getElementById('tr-to').value;
+  const date = document.getElementById('tr-date').value;
+  const amount = parseFloat(document.getElementById('tr-amount').value);
+  const note = document.getElementById('tr-note').value;
+
+  if (!fromId || !toId) return alert('উৎস ও গন্তব্য খাত নির্বাচন করুন।');
+  if (fromId === toId) return alert('উৎস ও গন্তব্য একই খাত হতে পারবে না।');
+  if (!amount || amount <= 0) return alert('সঠিক পরিমাণ দিন।');
+  if (!date) return alert('তারিখ দিন।');
+
+  const data = loadData();
+  ensureBuiltinAccounts(data);
+
+  const fromBalance = getAccountBalance(data, fromId);
+  if (fromBalance < amount) {
+    if (!confirm(`সতর্কতা: "${data.accounts.find(a=>a.id===fromId).name}"-এ বর্তমান ব্যালেন্স ৳${fmt2(fromBalance)}, যা স্থানান্তরের পরিমাণের চেয়ে কম। তবুও এগিয়ে যাবেন?`)) return;
+  }
+
+  data.transfers.push({ id: Date.now(), fromId, toId, amount, date, note });
+  saveData(data);
+
+  document.getElementById('tr-amount').value = '';
+  document.getElementById('tr-note').value = '';
+
+  renderInvestTab();
+  renderDashboard();
+  alert('✅ স্থানান্তর সংরক্ষিত হয়েছে!');
+}
+
+function savePL() {
+  const accountId = document.getElementById('pl-account').value;
+  const profit = parseFloat(document.getElementById('pl-profit').value) || 0;
+  const loss = parseFloat(document.getElementById('pl-loss').value) || 0;
+  const note = document.getElementById('pl-note').value;
+
+  if (!accountId) return alert('খাত নির্বাচন করুন।');
+
+  const data = loadData();
+  ensureBuiltinAccounts(data);
+  data.profitLoss.push({
+    id: Date.now(), accountId, profit, loss, note,
+    date: new Date().toISOString().split('T')[0],
+  });
+  saveData(data);
+
+  document.getElementById('pl-profit').value = '';
+  document.getElementById('pl-loss').value = '';
+  document.getElementById('pl-note').value = '';
+
+  renderInvestTab();
+  renderDashboard();
+  const accName = data.accounts.find(a => a.id === accountId).name;
+  alert(`✅ ${accName}-এর লাভ/ক্ষতি সংরক্ষিত হয়েছে!`);
+}
+
+function fmt2(n) {
+  n = n || 0;
+  return n.toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+}
+
+// ===== MEMBERS =====
+function renderMembers() {
+  const data = loadData();
+  let rows = '';
+  data.members.forEach((m, i) => {
+    rows += `<tr>
+      <td>${i+1}</td>
+      <td>${m.name}</td>
+      <td>৳${fmt(m.amount)}/মাস</td>
+      <td><button class="btn btn-red" onclick="deleteMember(${m.id})">বাদ</button></td>
+    </tr>`;
+  });
+  document.getElementById('member-table-body').innerHTML = rows;
+}
+
+function addMember() {
+  const name = document.getElementById('new-member-name').value.trim();
+  const amount = parseInt(document.getElementById('new-member-amount').value);
+  if (!name || !amount) return alert('নাম ও পরিমাণ দিন।');
+  const data = loadData();
+  const id = Date.now();
+  data.members.push({ id, name, amount });
+  saveData(data);
+  document.getElementById('new-member-name').value = '';
+  document.getElementById('new-member-amount').value = '';
+  renderMembers();
+  refreshSelects();
+  alert('✅ সদস্য যোগ হয়েছে!');
+}
+
+function deleteMember(id) {
+  if (!confirm('এই সদস্যকে বাদ দিবেন?')) return;
+  const data = loadData();
+  data.members = data.members.filter(m => m.id !== id);
+  data.payments = data.payments.filter(p => p.memberId !== id);
+  saveData(data);
+  renderMembers();
+  refreshSelects();
+}
+
+// ===== PAYMENT FORM =====
+function renderPaymentForm() {
+  const data = loadData();
+  const now = new Date();
+
+  const memberSel = document.getElementById('pay-member');
+  memberSel.innerHTML = '<option value="">-- সদস্য নির্বাচন করুন --</option>';
+  data.members.forEach(m => {
+    memberSel.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+  });
+
+  populateMonthYear('pay-month', 'pay-year', now.getMonth(), now.getFullYear());
+
+  document.getElementById('pay-date').value = now.toISOString().split('T')[0];
+  document.getElementById('pay-member').onchange = function() {
+    const m = data.members.find(x => x.id == this.value);
+    if (m) document.getElementById('pay-amount').value = m.amount;
+  };
+}
+
+function savePayment() {
+  const memberId = parseInt(document.getElementById('pay-member').value);
+  const month = parseInt(document.getElementById('pay-month').value);
+  const year = parseInt(document.getElementById('pay-year').value);
+  const date = document.getElementById('pay-date').value;
+  const amount = parseInt(document.getElementById('pay-amount').value);
+  const note = document.getElementById('pay-note').value;
+
+  if (!memberId || isNaN(amount) || !date) return alert('সকল তথ্য পূরণ করুন।');
+
+  const data = loadData();
+  data.payments.push({ id: Date.now(), memberId, month, year, date, amount, note });
+  saveData(data);
+
+  const m = data.members.find(x => x.id === memberId);
+  alert(`✅ ${m.name}-এর ${MONTHS[month]} ${year} কিস্তি ৳${fmt(amount)} সংরক্ষিত হয়েছে! (হাতে নগদে যোগ হয়েছে)`);
+  document.getElementById('pay-note').value = '';
+}
+
+// ===== REPORT FORM =====
+function renderReportForm() {
+  const now = new Date();
+  populateMonthYear('rep-month', 'rep-year', now.getMonth(), now.getFullYear());
+  populateMonthYear('pay-month', 'pay-year', now.getMonth(), now.getFullYear());
+
+  const data = loadData();
+  const histSel = document.getElementById('hist-member');
+  histSel.innerHTML = '<option value="">-- সদস্য বাছুন --</option>';
+  data.members.forEach(m => {
+    histSel.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+  });
+}
+
+function generateReport() {
+  const month = parseInt(document.getElementById('rep-month').value);
+  const year = parseInt(document.getElementById('rep-year').value);
+  const data = loadData();
+
+  let html = `<h4 style="margin-bottom:10px;color:var(--green);">${MONTHS[month]} ${year} — কিস্তির রিপোর্ট</h4>`;
+  let totalPaid = 0, totalDue = 0;
+
+  data.members.forEach((m, i) => {
+    const payments = data.payments.filter(p => p.memberId === m.id && p.month === month && p.year === year);
+    const paid = payments.reduce((s,p)=>s+p.amount,0);
+    const due = Math.max(0, m.amount - paid);
+    totalPaid += paid;
+    totalDue += due;
+
+    const lateFlag = payments.some(p => new Date(p.date).getDate() > 5) ? ' ⏰' : '';
+    const badge = due === 0 ? '<span class="badge paid">পরিশোধ</span>' : `<span class="badge due">বকেয়া ৳${fmt(due)}</span>`;
+    html += `<div class="history-row"><span>${i+1}. ${m.name}${lateFlag}</span><span>৳${fmt(paid)} ${badge}</span></div>`;
+  });
+
+  html += `<div class="total-row" style="margin-top:8px;border-top:2px solid var(--green-light);padding-top:10px;">
+    <span>মোট জমা</span><span style="color:var(--green);">৳${fmt(totalPaid)}</span>
+  </div>
+  <div class="total-row">
+    <span>মোট বকেয়া</span><span style="color:var(--red);">৳${fmt(totalDue)}</span>
+  </div>`;
+
+  document.getElementById('report-output').innerHTML = html;
+}
+
+function showHistory() {
+  const memberId = parseInt(document.getElementById('hist-member').value);
+  if (!memberId) return alert('সদস্য বাছুন।');
+  const data = loadData();
+  const m = data.members.find(x => x.id === memberId);
+  const payments = data.payments.filter(p => p.memberId === memberId).sort((a,b) => a.year*12+a.month - (b.year*12+b.month));
+
+  let html = `<h4 style="color:var(--green);margin-bottom:10px;">${m.name} — পেমেন্ট ইতিহাস</h4>`;
+  if (payments.length === 0) {
+    html += `<p style="color:var(--muted);font-size:0.85rem;">কোনো পেমেন্ট পাওয়া যায়নি।</p>`;
+  } else {
+    let total = 0;
+    payments.forEach(p => {
+      const late = new Date(p.date).getDate() > 5 ? ' ⏰' : '';
+      html += `<div class="history-row">
+        <span>${MONTHS[p.month]} ${p.year}${late}<br><small style="color:var(--muted);">${p.date}${p.note ? ' · '+p.note : ''}</small></span>
+        <span style="font-weight:600;color:var(--green);">৳${fmt(p.amount)}</span>
+      </div>`;
+      total += p.amount;
+    });
+    html += `<div class="total-row" style="border-top:2px solid var(--green-light);margin-top:8px;padding-top:8px;">
+      <span>মোট জমা</span><span style="color:var(--green);">৳${fmt(total)}</span>
+    </div>`;
+  }
+  document.getElementById('history-output').innerHTML = html;
+}
+
+// ===== UTILS =====
+function fmt(n) {
+  return n?.toLocaleString('bn-BD') || '০';
+}
+
+function populateMonthYear(mId, yId, curM, curY) {
+  const mSel = document.getElementById(mId);
+  const ySel = document.getElementById(yId);
+  mSel.innerHTML = '';
+  MONTHS.forEach((m, i) => {
+    mSel.innerHTML += `<option value="${i}" ${i===curM?'selected':''}>${m}</option>`;
+  });
+  ySel.innerHTML = '';
+  for (let y = curY - 2; y <= curY + 1; y++) {
+    ySel.innerHTML += `<option value="${y}" ${y===curY?'selected':''}>${y}</option>`;
+  }
+}
+
+function refreshSelects() {
+  const data = loadData();
+  ['pay-member', 'hist-member'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">-- বাছুন --</option>`;
+    data.members.forEach(m => {
+      sel.innerHTML += `<option value="${m.id}" ${m.id==cur?'selected':''}>${m.name}</option>`;
+    });
+  });
+}
+
+function closeModal(e) {
+  if (e.target.id === 'modal-overlay') document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ===== PRINT FUNCTIONS =====
+function openPrintWindow(title, bodyHtml) {
+  const w = window.open('', '_blank', 'width=800,height=600');
+  w.document.write(`<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap');
+  body { font-family: 'Noto Sans Bengali', Arial, sans-serif; margin: 0; padding: 20px; color: #1a1a1a; }
+  .print-header { background: #1a6b3a; color: white; text-align: center; padding: 16px; margin: -20px -20px 20px; }
+  .print-header h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .print-header p { font-size: 0.8rem; opacity: 0.85; margin: 0; }
+  .print-date { text-align: right; font-size: 0.78rem; color: #666; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 16px; }
+  th { background: #e8f5ee; color: #1a6b3a; padding: 8px 7px; text-align: left; font-weight: 700; border: 1px solid #ccc; }
+  td { padding: 7px; border: 1px solid #ddd; }
+  tr:nth-child(even) td { background: #f9f9f9; }
+  .paid { color: #1a6b3a; font-weight: 600; }
+  .due { color: #c0392b; font-weight: 600; }
+  .summary { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sum-card { flex: 1; min-width: 120px; border: 1px solid #ddd; border-radius: 8px; padding: 10px; text-align: center; }
+  .sum-card .lbl { font-size: 0.72rem; color: #666; }
+  .sum-card .val { font-size: 1.2rem; font-weight: 700; }
+  .sum-card.g .val { color: #1a6b3a; }
+  .sum-card.r .val { color: #c0392b; }
+  .section-title { font-size: 1rem; font-weight: 700; color: #1a6b3a; border-bottom: 2px solid #e8f5ee; padding-bottom: 6px; margin: 16px 0 10px; }
+  .history-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 0.83rem; }
+  .total-row { display: flex; justify-content: space-between; font-weight: 700; padding: 8px 0; border-top: 2px solid #e8f5ee; margin-top: 6px; }
+  .late-note { font-size: 0.7rem; color: #c8972b; }
+  @media print { body { padding: 10px; } .no-print { display: none; } }
+</style>
+</head>
+<body>
+<div class="print-header">
+  <h1>🕌 বিসমিল্লাহ এ্যাসোসিয়েশন</h1>
+  <p>মাসিক কিস্তি ব্যবস্থাপনা | প্রতি মাসের ৫ তারিখের মধ্যে কিস্তি জমা</p>
+</div>
+<div class="print-date">মুদ্রণের তারিখ: ${new Date().toLocaleDateString('bn-BD', {year:'numeric',month:'long',day:'numeric'})}</div>
+${bodyHtml}
+<script>window.onload = function(){ window.print(); }<\/script>
+</body></html>`);
+  w.document.close();
+}
+
+function printDashboard() {
+  const data = loadData();
+  ensureBuiltinAccounts(data);
+  const now = new Date();
+  const curMonth = now.getMonth();
+  const curYear = now.getFullYear();
+
+  let totalPaid = 0, totalDue = 0, thisMonthPaid = 0, thisMonthDue = 0;
+  let rows = '';
+
+  data.members.forEach((m, i) => {
+    const allPaid = data.payments.filter(p => p.memberId === m.id).reduce((s,p)=>s+p.amount,0);
+    const months = monthsSinceJoin(data.payments, m.id, curYear, curMonth);
+    const owed = months * m.amount;
+    totalPaid += allPaid;
+    totalDue += Math.max(0, owed - allPaid);
+
+    const mPay = data.payments.filter(p => p.memberId === m.id && p.month === curMonth && p.year === curYear).reduce((s,p)=>s+p.amount,0);
+    const due = Math.max(0, m.amount - mPay);
+    thisMonthPaid += mPay;
+    thisMonthDue += due;
+
+    const payments = data.payments.filter(p => p.memberId === m.id && p.month === curMonth && p.year === curYear);
+    const late = payments.some(p => new Date(p.date).getDate() > 5);
+    rows += `<tr>
+      <td>${i+1}</td>
+      <td>${m.name}${late ? ' <span class="late-note">⏰ দেরিতে</span>' : ''}</td>
+      <td class="paid">৳${fmt(mPay)}</td>
+      <td class="${due>0?'due':'paid'}">${due > 0 ? '৳'+fmt(due) : '✅ পরিশোধ'}</td>
+    </tr>`;
+  });
+
+  const invT = getInvestTotals(data);
+  let invRows = '';
+  data.accounts.forEach(a => {
+    const balance = getAccountBalance(data, a.id);
+    const pl = getAccountPL(data, a.id);
+    invRows += `<tr><td>${a.name}</td><td class="paid">৳${fmt2(balance)}</td><td class="paid">৳${fmt2(pl.profit)}</td><td class="due">৳${fmt2(pl.loss)}</td></tr>`;
+  });
+
+  const html = `
+    <div class="section-title">${MONTHS[curMonth]} ${curYear} — মাসিক কিস্তির অবস্থা</div>
+    <div class="summary">
+      <div class="sum-card g"><div class="lbl">মোট জমা (সার্বিক)</div><div class="val">৳${fmt(totalPaid)}</div></div>
+      <div class="sum-card r"><div class="lbl">মোট বকেয়া (সার্বিক)</div><div class="val">৳${fmt(totalDue)}</div></div>
+      <div class="sum-card g"><div class="lbl">এই মাসে জমা</div><div class="val">৳${fmt(thisMonthPaid)}</div></div>
+      <div class="sum-card r"><div class="lbl">এই মাসে বকেয়া</div><div class="val">৳${fmt(thisMonthDue)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>সদস্যের নাম</th><th>${MONTHS[curMonth]} জমা</th><th>বকেয়া / অবস্থা</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr style="background:#e8f5ee;font-weight:700;">
+          <td colspan="2">মোট</td>
+          <td class="paid">৳${fmt(thisMonthPaid)}</td>
+          <td class="${thisMonthDue>0?'due':'paid'}">${thisMonthDue > 0 ? '৳'+fmt(thisMonthDue) : '✅ সম্পন্ন'}</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="section-title">💼 বিনিয়োগ সারসংক্ষেপ</div>
+    <div class="summary">
+      <div class="sum-card g"><div class="lbl">সকল খাতের ব্যালেন্স</div><div class="val">৳${fmt2(invT.totalBalance)}</div></div>
+      <div class="sum-card g"><div class="lbl">মোট লাভ</div><div class="val">৳${fmt2(invT.totalProfit)}</div></div>
+      <div class="sum-card r"><div class="lbl">মোট ক্ষতি</div><div class="val">৳${fmt2(invT.totalLoss)}</div></div>
+      <div class="sum-card g"><div class="lbl">সর্বমোট টাকা</div><div class="val">৳${fmt2(invT.grandTotal)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>খাত</th><th>বর্তমান ব্যালেন্স</th><th>লাভ</th><th>ক্ষতি</th></tr></thead>
+      <tbody>${invRows}</tbody>
+    </table>`;
+
+  openPrintWindow(`${MONTHS[curMonth]} ${curYear} — বিসমিল্লাহ এ্যাসোসিয়েশন রিপোর্ট`, html);
+}
+
+function printMonthReport() {
+  const month = parseInt(document.getElementById('rep-month').value);
+  const year = parseInt(document.getElementById('rep-year').value);
+  const data = loadData();
+
+  let totalPaid = 0, totalDue = 0;
+  let rows = '';
+
+  data.members.forEach((m, i) => {
+    const payments = data.payments.filter(p => p.memberId === m.id && p.month === month && p.year === year);
+    const paid = payments.reduce((s,p)=>s+p.amount,0);
+    const due = Math.max(0, m.amount - paid);
+    totalPaid += paid;
+    totalDue += due;
+    const late = payments.some(p => new Date(p.date).getDate() > 5);
+    const payDates = payments.map(p => p.date).join(', ') || '—';
+    rows += `<tr>
+      <td>${i+1}</td>
+      <td>${m.name}${late ? ' <span class="late-note">⏰ দেরিতে</span>' : ''}</td>
+      <td>${payDates}</td>
+      <td class="paid">৳${fmt(paid)}</td>
+      <td class="${due>0?'due':'paid'}">${due > 0 ? '৳'+fmt(due) : '✅ পরিশোধ'}</td>
+    </tr>`;
+  });
+
+  const html = `
+    <div class="section-title">${MONTHS[month]} ${year} — কিস্তির রিপোর্ট</div>
+    <div class="summary">
+      <div class="sum-card g"><div class="lbl">মোট জমা</div><div class="val">৳${fmt(totalPaid)}</div></div>
+      <div class="sum-card r"><div class="lbl">মোট বকেয়া</div><div class="val">৳${fmt(totalDue)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>নাম</th><th>জমার তারিখ</th><th>জমা</th><th>বকেয়া / অবস্থা</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr style="background:#e8f5ee;font-weight:700;">
+          <td colspan="3">মোট</td>
+          <td class="paid">৳${fmt(totalPaid)}</td>
+          <td class="${totalDue>0?'due':'paid'}">${totalDue > 0 ? '৳'+fmt(totalDue) : '✅ সম্পন্ন'}</td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  openPrintWindow(`${MONTHS[month]} ${year} — বিসমিল্লাহ এ্যাসোসিয়েশন`, html);
+}
+
+function printHistory() {
+  const memberId = parseInt(document.getElementById('hist-member').value);
+  if (!memberId) return alert('আগে সদস্য বাছুন এবং ইতিহাস দেখুন।');
+  const data = loadData();
+  const m = data.members.find(x => x.id === memberId);
+  const payments = data.payments.filter(p => p.memberId === memberId).sort((a,b) => a.year*12+a.month - (b.year*12+b.month));
+
+  let rows = '';
+  let total = 0;
+  payments.forEach((p, i) => {
+    const late = new Date(p.date).getDate() > 5;
+    rows += `<tr>
+      <td>${i+1}</td>
+      <td>${MONTHS[p.month]} ${p.year}</td>
+      <td>${p.date}${late ? ' <span class="late-note">⏰</span>' : ''}</td>
+      <td class="paid">৳${fmt(p.amount)}</td>
+      <td>${p.note || '—'}</td>
+    </tr>`;
+    total += p.amount;
+  });
+
+  const html = `
+    <div class="section-title">${m.name} — সম্পূর্ণ পেমেন্ট ইতিহাস</div>
+    <p style="font-size:0.82rem;color:#666;margin-bottom:12px;">মাসিক কিস্তি: ৳${fmt(m.amount)}</p>
+    <table>
+      <thead><tr><th>#</th><th>মাস</th><th>জমার তারিখ</th><th>পরিমাণ</th><th>নোট</th></tr></thead>
+      <tbody>${rows.length ? rows : '<tr><td colspan="5" style="text-align:center;color:#999;">কোনো পেমেন্ট নেই</td></tr>'}</tbody>
+      <tfoot>
+        <tr style="background:#e8f5ee;font-weight:700;">
+          <td colspan="3">সর্বমোট জমা</td>
+          <td class="paid">৳${fmt(total)}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  openPrintWindow(`${m.name} — পেমেন্ট ইতিহাস`, html);
+}
+
+function printAllReport() {
+  const data = loadData();
+  ensureBuiltinAccounts(data);
+  const now = new Date();
+  let html = '';
+
+  // Summary per member
+  let summaryRows = '';
+  let grandPaid = 0, grandDue = 0;
+
+  data.members.forEach((m, i) => {
+    const payments = data.payments.filter(p => p.memberId === m.id);
+    const paid = payments.reduce((s,p)=>s+p.amount,0);
+    const months = monthsSinceJoin(data.payments, m.id, now.getFullYear(), now.getMonth());
+    const owed = months * m.amount;
+    const due = Math.max(0, owed - paid);
+    grandPaid += paid;
+    grandDue += due;
+    summaryRows += `<tr>
+      <td>${i+1}</td>
+      <td>${m.name}</td>
+      <td>৳${fmt(m.amount)}</td>
+      <td class="paid">৳${fmt(paid)}</td>
+      <td class="${due>0?'due':'paid'}">${due > 0 ? '৳'+fmt(due) : '✅'}</td>
+    </tr>`;
+  });
+
+  html += `
+    <div class="section-title">সার্বিক সদস্য সারসংক্ষেপ</div>
+    <div class="summary">
+      <div class="sum-card g"><div class="lbl">মোট জমা</div><div class="val">৳${fmt(grandPaid)}</div></div>
+      <div class="sum-card r"><div class="lbl">মোট বকেয়া</div><div class="val">৳${fmt(grandDue)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>নাম</th><th>মাসিক কিস্তি</th><th>মোট জমা</th><th>বকেয়া</th></tr></thead>
+      <tbody>${summaryRows}</tbody>
+      <tfoot>
+        <tr style="background:#e8f5ee;font-weight:700;">
+          <td colspan="3">মোট</td>
+          <td class="paid">৳${fmt(grandPaid)}</td>
+          <td class="${grandDue>0?'due':'paid'}">${grandDue > 0 ? '৳'+fmt(grandDue) : '✅ সম্পন্ন'}</td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  // Investment summary
+  const invT = getInvestTotals(data);
+  let invRows = '';
+  data.accounts.forEach(a => {
+    const balance = getAccountBalance(data, a.id);
+    const pl = getAccountPL(data, a.id);
+    invRows += `<tr><td>${a.name}</td><td class="paid">৳${fmt2(balance)}</td><td class="paid">৳${fmt2(pl.profit)}</td><td class="due">৳${fmt2(pl.loss)}</td></tr>`;
+  });
+  html += `
+    <div class="section-title">💼 বিনিয়োগ সারসংক্ষেপ</div>
+    <div class="summary">
+      <div class="sum-card g"><div class="lbl">সকল খাতের ব্যালেন্স</div><div class="val">৳${fmt2(invT.totalBalance)}</div></div>
+      <div class="sum-card g"><div class="lbl">মোট লাভ</div><div class="val">৳${fmt2(invT.totalProfit)}</div></div>
+      <div class="sum-card r"><div class="lbl">মোট ক্ষতি</div><div class="val">৳${fmt2(invT.totalLoss)}</div></div>
+      <div class="sum-card g"><div class="lbl">সর্বমোট টাকা</div><div class="val">৳${fmt2(invT.grandTotal)}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>খাত</th><th>বর্তমান ব্যালেন্স</th><th>লাভ</th><th>ক্ষতি</th></tr></thead>
+      <tbody>${invRows}</tbody>
+    </table>`;
+
+  // Per-member detail
+  data.members.forEach(m => {
+    const payments = data.payments.filter(p => p.memberId === m.id).sort((a,b) => a.year*12+a.month - (b.year*12+b.month));
+    let rows2 = '';
+    let tot = 0;
+    payments.forEach((p, i) => {
+      const late = new Date(p.date).getDate() > 5;
+      rows2 += `<tr>
+        <td>${i+1}</td>
+        <td>${MONTHS[p.month]} ${p.year}</td>
+        <td>${p.date}${late ? ' ⏰' : ''}</td>
+        <td class="paid">৳${fmt(p.amount)}</td>
+        <td>${p.note||'—'}</td>
+      </tr>`;
+      tot += p.amount;
+    });
+    html += `
+      <div class="section-title" style="margin-top:20px;">${m.name} — পেমেন্ট ইতিহাস</div>
+      <table>
+        <thead><tr><th>#</th><th>মাস</th><th>তারিখ</th><th>পরিমাণ</th><th>নোট</th></tr></thead>
+        <tbody>${rows2||'<tr><td colspan="5" style="text-align:center;color:#999;">কোনো পেমেন্ট নেই</td></tr>'}</tbody>
+        <tfoot>
+          <tr style="background:#e8f5ee;font-weight:700;"><td colspan="3">মোট জমা</td><td class="paid">৳${fmt(tot)}</td><td></td></tr>
+        </tfoot>
+      </table>`;
+  });
+
+  openPrintWindow('সম্পূর্ণ রিপোর্ট — বিসমিল্লাহ এ্যাসোসিয়েশন', html);
+}
+
+// ===== INIT =====
+seedIfEmpty();
+renderDashboard();
+renderPaymentForm();
+renderInvestTab();
+renderReportForm();
+
+// ===== PWA: SERVICE WORKER REGISTRATION =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => {
+      console.log('Service worker registration failed:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
